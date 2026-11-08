@@ -1,0 +1,156 @@
+openapi: 3.0.3
+info:
+  title: B.A.K.A.S. Cyber-Physical Kiosk API
+  description: REST API specification for Audio Ingestion, Baybayin Transliteration, and DSP Prosody Extraction.
+  version: 1.0.0
+servers:
+  - url: http://localhost:5000/api
+    description: Local Staging Backend Server
+
+paths:
+  /audio/upload:
+    post:
+      summary: Upload Audio Ingestion Stream (BW-26)
+      description: Receives raw PCM `.wav` audio binary from the tablet client, saves to buffer, and registers file metadata.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - audio
+                - sessionId
+              properties:
+                audio:
+                  type: string
+                  format: binary
+                  description: Recorded spoken voice audio blob (.wav format, max 10MB).
+                sessionId:
+                  type: string
+                  format: uuid
+                  example: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+      responses:
+        '200':
+          description: Audio successfully uploaded and validated.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "success"
+                  fileId:
+                    type: string
+                    example: "aud_20261108_001.wav"
+                  durationSeconds:
+                    type: number
+                    example: 3.42
+                  sampleRateHz:
+                    type: integer
+                    example: 44100
+        '400':
+          description: Invalid file format or missing session parameters.
+
+  /transcribe:
+    post:
+      summary: Tagalog Phonetic Transliteration & Kudlit Mapping (BW-27)
+      description: Syllabifies input Tagalog text and maps sounds to Baybayin SVG stroke coordinates.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - transcript
+              properties:
+                transcript:
+                  type: string
+                  example: "Mabuhay Biñan"
+                language:
+                  type: string
+                  default: "tl"
+                  example: "tl"
+      responses:
+        '200':
+          description: Text successfully syllabified and converted to Baybayin glyph metadata.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "success"
+                  syllables:
+                    type: array
+                    items:
+                      type: string
+                    example: ["ma", "bu", "ha", "y", "bi", "ña", "n"]
+                  glyphMap:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        syllable:
+                          type: string
+                          example: "bu"
+                        baseGlyph:
+                          type: string
+                          example: "ba"
+                        kudlitType:
+                          type: string
+                          enum: [NONE, TOP_DOT, BOTTOM_DOT, VIRAMA_CROSS]
+                          example: "BOTTOM_DOT"
+                        vectorPath:
+                          type: string
+                          example: "M 10 20 C 20 40, 40 40, 50 20..."
+
+  /prosody:
+    post:
+      summary: Extract DSP Prosody Metrics (BW-31)
+      description: Triggers `python_dsp/dsp_pipeline.py` execution via child process to calculate RMS volume scale ($R_{vol}$) and cadence feedrate ($R_{speed}$).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - fileId
+              properties:
+                fileId:
+                  type: string
+                  example: "aud_20261108_001.wav"
+      responses:
+        '200':
+          description: Prosody extraction completed.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "success"
+                  metrics:
+                    type: object
+                    properties:
+                      rvol:
+                        type: number
+                        description: Normalized RMS volume multiplier ($0.5 \le R_{vol} \le 1.8$).
+                        example: 1.24
+                      rspeed:
+                        type: number
+                        description: Speech rate cadence factor ($0.7 \le R_{speed} \le 1.5$).
+                        example: 0.95
+                      calculatedFeedrate:
+                        type: integer
+                        description: Computed FluidNC G-code F-command speed (mm/min).
+                        example: 1425
+                      scaledHeightMm:
+                        type: number
+                        description: Dynamically computed glyph stroke height in millimeters.
+                        example: 48.5
