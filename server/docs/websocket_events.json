@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BAKAS_WebSocket_Contracts",
+  "events": {
+    "hardware:heartbeat": {
+      "ping": { "event": "PING", "deviceId": "string", "timestamp": "ISO8601" },
+      "pong": { "event": "PONG", "status": "ONLINE", "queueLength": 0, "wifiRssiDbm": -62 }
+    },
+    "plotter:status": {
+      "PLOTTER_READY": { "event": "PLOTTER_READY", "deviceId": "string", "state": "IDLE", "bufferAvailableBytes": 4096 },
+      "PLOTTER_BUSY": { "event": "PLOTTER_BUSY", "jobId": "string", "totalSyllables": 0, "estimatedDurationMs": 0 },
+      "PLOTTER_DONE": { "event": "PLOTTER_DONE", "jobId": "string", "status": "SUCCESS", "visitorEntryId": "string" }
+    },
+    "plotter:progress": {
+      "PLOTTER_PROGRESS": { "event": "PLOTTER_PROGRESS", "jobId": "string", "currentSyllable": "string", "progressPercentage": 0.0 }
+    }
+  }
+}
