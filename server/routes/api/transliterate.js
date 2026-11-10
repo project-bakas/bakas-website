@@ -5,7 +5,7 @@ const router = express.Router();
 router.post('/', (req, res) => {
   res.status(200).json({
     status: 'success',
-    syllables: ['ba', 'ka', 's'],
+    syllables: ['ma', 'ki', 'to'],
     glyphMap: [],
   });
 });
