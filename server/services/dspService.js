@@ -2,7 +2,7 @@
 const { spawn } = require("child_process");
 const path = require("path");
 
-const PYTHON_SCRIPT_PATH = path.join(__dirname, "../../python_dsp/dsp_pipeline.py");
+const PYTHON_SCRIPT_PATH = path.join(__dirname, "../../python_dsp/prosody_analysis.py");
 
 /**
  * Invokes the Python DSP pipeline to calculate R_vol and R_speed.
