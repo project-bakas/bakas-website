@@ -1,0 +1,192 @@
+/* BW-30 Step a: Full-Screen Tablet Guardrails */
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  background-color: #0f1115;
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.kiosk-shell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 2rem 3rem;
+  box-sizing: border-box;
+}
+
+.kiosk-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #262b36;
+  padding-bottom: 1rem;
+}
+
+.kiosk-brand {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e2e8f0;
+}
+
+.kiosk-status-pill {
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  background: #1e293b;
+  color: #38bdf8;
+  border: 1px solid #334155;
+}
+
+.kiosk-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  width: 100%;
+}
+
+.kiosk-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.kiosk-spinner {
+  width: 72px;
+  height: 72px;
+  border: 6px solid #1e293b;
+  border-top-color: #38bdf8;
+  border-radius: 50%;
+  animation: kiosk-spin 0.9s linear infinite;
+}
+
+.kiosk-loading-text {
+  font-size: 1.25rem;
+  color: #94a3b8;
+  margin: 0;
+}
+
+@keyframes kiosk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.transliteration-display {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.transcript-box {
+  background: #181c24;
+  border: 2px solid #2d3545;
+  border-radius: 16px;
+  padding: 1.5rem 2rem;
+  text-align: center;
+}
+
+.transcript-caption {
+  display: block;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #94a3b8;
+  margin-bottom: 0.5rem;
+}
+
+.transcript-raw {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+.syllable-cards-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+.syllable-card {
+  min-width: 120px;
+  background: #1e2430;
+  border: 2px solid #38bdf8;
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.syllable-glyph {
+  font-size: 4rem;
+  line-height: 1.1;
+  color: #38bdf8;
+}
+
+.syllable-latin {
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  text-transform: lowercase;
+}
+
+.kiosk-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.kiosk-action-btn {
+  min-width: 220px;
+  min-height: 68px;
+  padding: 1rem 2rem;
+  border-radius: 14px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+
+.kiosk-action-btn:active {
+  transform: scale(0.97);
+}
+
+.kiosk-action-btn.secondary {
+  background: #262e3d;
+  color: #f8fafc;
+  border: 2px solid #475569;
+}
+
+.kiosk-action-btn.primary {
+  background: #10b981;
+  color: #052e16;
+} 
