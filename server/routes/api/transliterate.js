@@ -1,13 +1,8 @@
 const express = require('express');
 const router = express.Router();
+const { transliterate } = require('../../controllers/transliterationController');
 
-// Sample endpoint for transliterating audio files
-router.post('/', (req, res) => {
-  res.status(200).json({
-    status: 'success',
-    syllables: ['ma', 'ki', 'to'],
-    glyphMap: [],
-  });
-});
+// Tagalog text -> syllables + Baybayin glyph map (BW-27)
+router.post('/', transliterate);
 
 module.exports = router;
