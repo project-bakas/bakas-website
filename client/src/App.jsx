@@ -1,59 +1,176 @@
-import { useEffect, useState } from 'react';
-import { fetchTransliteration } from './services/api';
-import { socket, WS_EVENTS } from './services/websocketClient';
+import useAudioRecorder from './hooks/useAudioRecorder.js';
+import PushToTalkButton from './components/kiosk/PushToTalkButton.jsx';
 
-export default function App() {
-  const [apiResult, setApiResult] = useState(null);
-  const [socketStatus, setSocketStatus] = useState('Disconnected');
-  const [pongData, setPongData] = useState(null);
+function App() {
+  const {
+    isRecording,
+    audioURL,
+    error,
+    startRecording,
+    stopRecording,
+    clearRecording,
+  } = useAudioRecorder();
 
-  useEffect(() => {
-    // 1. Test REST API Contract
-    fetchTransliteration('Mabuhay')
-      .then((data) => setApiResult(data))
-      .catch((err) => setApiResult({ error: err.message }));
+  // Record again
+  function handleRedo() {
+    clearRecording();
+    startRecording();
+  }
 
-    // 2. Test Socket.io Real-Time Connection
-    socket.connect();
-
-    socket.on('connect', () => {
-      setSocketStatus(`Connected (Socket ID: ${socket.id})`);
-
-      // Emit heartbeat ping to server
-      socket.emit(WS_EVENTS.HEARTBEAT_PING, {
-        event: 'PING',
-        deviceId: 'REACT_CLIENT_TEST',
-      });
-    });
-
-    socket.on(WS_EVENTS.HEARTBEAT_PONG, (data) => {
-      setPongData(data);
-    });
-
-    socket.on('disconnect', () => {
-      setSocketStatus('Disconnected');
-    });
-
-    return () => {
-      socket.disconnect();
-    };
-  }, []);
+  // Remove the recording
+  function handleClear() {
+    clearRecording();
+  }
 
   return (
-    <div style={{ padding: '2rem', fontFamily: 'system-ui, sans-serif', maxWidth: '600px' }}>
-      <h2>B.A.K.A.S. Frontend Integration Check</h2>
+    <main className="dashboard">
 
-      <div style={{ background: '#f4f4f5', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>
-        <h3>1. REST API (/api/transcribe)</h3>
-        <pre>{JSON.stringify(apiResult, null, 2)}</pre>
-      </div>
+      {/* HEADER */}
+      <header className="dashboard-header">
+        <div className="brand">
 
-      <div style={{ background: '#f4f4f5', padding: '1rem', borderRadius: '8px' }}>
-        <h3>2. WebSocket (/plotter)</h3>
-        <p><strong>Status:</strong> {socketStatus}</p>
-        <p><strong>Heartbeat Pong Payload:</strong></p>
-        <pre>{JSON.stringify(pongData, null, 2)}</pre>
-      </div>
-    </div>
+          {/* Empty logo box */}
+          <div className="brand-icon"></div>
+
+          <div>
+            <h1>BAKAS</h1>
+            <p>VOICE-SCULPTED CALLIGRAPHY</p>
+          </div>
+        </div>
+
+        <div className="header-status">
+          <span
+            className={`status-dot ${isRecording ? 'recording-dot' : ''}`}
+          ></span>
+
+          {isRecording ? 'RECORDING' : 'READY'}
+        </div>
+      </header>
+
+      {/* RECORDING INTERFACE */}
+      <section className="recorder-container">
+        <div className="recorder-card">
+
+          <div className="card-heading">
+            <span className="card-label">VOICE RECORDER</span>
+
+            <span className="live-indicator">
+              <span
+                className={`status-dot ${isRecording ? 'recording-dot' : ''}`}
+              ></span>
+
+              {isRecording ? 'LIVE' : 'STANDBY'}
+            </span>
+          </div>
+
+          {/* MICROPHONE AREA */}
+          <div className={`microphone-area ${isRecording ? 'active' : ''}`}>
+
+            {/* FLOATING BAYBAYIN CHARACTERS */}
+            <span className="particle particle-one">ᜊ</span>
+            <span className="particle particle-two">ᜃ</span>
+            <span className="particle particle-three">ᜋ</span>
+            <span className="particle particle-four">ᜎ</span>
+            <span className="particle particle-five">ᜐ</span>
+            <span className="particle particle-six">ᜆ</span>
+
+            {/* ANIMATED RINGS */}
+            <div className="mic-ring ring-one"></div>
+            <div className="mic-ring ring-two"></div>
+            <div className="mic-ring ring-three"></div>
+
+            {/* MICROPHONE ICON */}
+            <div className="microphone-circle">
+              <svg
+                viewBox="0 0 24 24"
+                className="microphone-icon"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <rect x="9" y="2" width="6" height="12" rx="3" />
+                <path d="M5 10v2a7 7 0 0 0 14 0v-2" />
+                <path d="M12 19v3" />
+                <path d="M8 22h8" />
+              </svg>
+            </div>
+          </div>
+
+          {/* RECORDING STATUS */}
+          <div className="recording-information">
+            <h2>
+              {isRecording ? 'Listening...' : 'Ready to record'}
+            </h2>
+
+            <p>
+              {isRecording
+                ? 'Speak clearly into the microphone.'
+                : 'Tap the button below to start speaking.'}
+            </p>
+          </div>
+
+          {/* START AND STOP BUTTON */}
+          <PushToTalkButton
+            isRecording={isRecording}
+            onStart={startRecording}
+            onStop={stopRecording}
+          />
+
+          {/* ERROR MESSAGE */}
+          {error && (
+            <div className="error-message">
+              {error}
+            </div>
+          )}
+
+          {/* AUDIO PLAYBACK */}
+          {audioURL && !isRecording && (
+            <div className="playback-section">
+
+              <div className="playback-heading">
+                <span>Recorded Audio</span>
+                <span className="audio-status">COMPLETED</span>
+              </div>
+
+              <audio
+                className="audio-player"
+                controls
+                src={audioURL}
+              />
+
+              {/* REDO AND CLEAR BUTTONS */}
+              <div className="recording-actions">
+
+                <button
+                  className="action-button redo-button"
+                  onClick={handleRedo}
+                >
+                  REDO
+                </button>
+
+                <button
+                  className="action-button clear-button"
+                  onClick={handleClear}
+                >
+                  CLEAR
+                </button>
+
+              </div>
+            </div>
+          )}
+
+        </div>
+
+        {/* FOOTER */}
+        <p className="footer-note">
+          BAKAS <span>•</span> INTERACTIVE BAYBAYIN EXPERIENCE
+        </p>
+
+      </section>
+    </main>
   );
 }
+
+export default App;
