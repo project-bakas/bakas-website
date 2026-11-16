@@ -10,6 +10,7 @@ const PYTHON_SCRIPT_PATH = path.join(__dirname, "../../python_dsp/prosody_analys
  * @param {number} syllableCount - Number of syllables identified by the linguistic track
  * @returns {Promise<Object>}
  */
+
 function extractProsodyMetrics(wavFilePath, syllableCount) {
     return new Promise((resolve, reject) => {
         // We now use the global "python" command since the venv was blocked by Windows

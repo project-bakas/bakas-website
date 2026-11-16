@@ -1,9 +1,29 @@
 const express = require('express');
 const router = express.Router();
 const fs = require('node:fs/promises');
+const { execFile } = require('child_process');
+const path = require('path');
 const { parseFile } = require('music-metadata');
 const upload = require('../../middlewares/uploadMiddleware');
 const { upsertActiveAudioSession } = require('../../models/KioskSession');
+const PYTHON_SCRIPT_PATH = path.join(__dirname, "../../../python_dsp/prosody_analysis.py"); // Adjust relative path as needed
+
+function analyzeProsody(filePath, syllables) {
+    return new Promise((resolve, reject) => {
+        execFile('python', [PYTHON_SCRIPT_PATH, '--audio', filePath, '--syllables', syllables], (error, stdout, stderr) => {
+            if (error) {
+                return reject(stderr || error.message);
+            }
+            try {
+                // Parse the JSON string printed by your Python script
+                const result = JSON.parse(stdout); 
+                resolve(result);
+            } catch (parseError) {
+                reject("Failed to parse Python output: " + stdout);
+            }
+        });
+    });
+}
 
 router.post('/upload', upload, async (req, res) => {
   if (!req.file) {
@@ -18,6 +38,7 @@ router.post('/upload', upload, async (req, res) => {
 
   let durationSeconds;
   let sampleRateHz;
+
   try {
     const metadata = await parseFile(req.file.path);
     durationSeconds = metadata.format.duration;
@@ -48,11 +69,26 @@ router.post('/upload', upload, async (req, res) => {
     });
   }
 
+  let dspResult;
+  try {
+    const syllables = req.body.syllables || 1; // Default to 1 if not provided to prevent division by 0
+    
+    dspResult = await analyzeProsody(req.file.path, syllables);
+  } catch (error) {
+    console.error("DSP API Error:", error);
+    return res.status(500).json({ 
+        status: 'error', 
+        message: 'Audio saved, but DSP analysis failed.', 
+        details: error 
+    });
+  }
+
   return res.status(200).json({
     status: 'success',
     fileId: req.file.filename,
     durationSeconds,
     sampleRateHz,
+    dspMetrics: dspResult
   });
 });
 
