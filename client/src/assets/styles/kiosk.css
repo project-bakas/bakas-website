@@ -1,0 +1,391 @@
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+.kiosk-shell {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(18px, 4vw, 52px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  color: #302722;
+  background:
+    radial-gradient(circle at 85% 12%, rgba(232, 217, 197, 0.62), transparent 28%),
+    radial-gradient(circle at 8% 90%, rgba(233, 211, 199, 0.42), transparent 25%),
+    #f5f2ec;
+}
+
+.kiosk-header {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kiosk-brand {
+  color: #352923;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+}
+
+.kiosk-status-pill {
+  padding: 9px 15px;
+  border: 1px solid #e6ddd1;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.88);
+  color: #77685e;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.kiosk-status-pill.recording {
+  border-color: #e7c7bd;
+  color: #a33e31;
+}
+
+.kiosk-stage {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kiosk-recording-panel {
+  width: min(100%, 700px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.kiosk-eyebrow {
+  color: #a45d43;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.kiosk-title {
+  margin-top: 16px;
+  color: #352923;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(34px, 6vw, 60px);
+  font-weight: 600;
+}
+
+.kiosk-instructions {
+  margin-top: 12px;
+  color: #77685e;
+  font-size: clamp(15px, 2vw, 19px);
+}
+
+.kiosk-recording-panel .kiosk-microphone-area {
+  width: 220px;
+  height: 180px;
+  margin: 8px auto 0;
+}
+
+.kiosk-recording-panel .kiosk-microphone-area .microphone-circle {
+  width: 92px;
+  height: 92px;
+}
+
+.kiosk-recording-panel .kiosk-microphone-area .microphone-icon {
+  width: 42px;
+  height: 42px;
+}
+
+.kiosk-recording-panel .kiosk-microphone-area .ring-one {
+  width: 124px;
+  height: 124px;
+}
+
+.kiosk-recording-panel .kiosk-microphone-area .ring-two {
+  width: 154px;
+  height: 154px;
+}
+
+.kiosk-recording-panel .kiosk-microphone-area .ring-three {
+  width: 180px;
+  height: 180px;
+}
+
+.kiosk-recording-panel .visualizer-container {
+  width: min(100%, 440px);
+  min-height: 56px;
+  margin-top: 0;
+}
+
+.kiosk-recording-panel .audio-visualizer {
+  max-width: 100%;
+  height: 56px;
+}
+
+.kiosk-recording-panel .push-to-talk-button {
+  width: min(100%, 360px);
+  min-height: 76px;
+  margin-top: 12px;
+  border-radius: 16px;
+  font-size: clamp(16px, 2.5vw, 21px);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.kiosk-recording-panel .push-to-talk-button:active,
+.kiosk-recording-panel .push-to-talk-button.recording {
+  background: #352923;
+  transform: scale(0.98);
+}
+
+.kiosk-loading {
+  width: min(100%, 640px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.kiosk-loading h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(28px, 5vw, 44px);
+}
+
+.kiosk-loading p {
+  max-width: 520px;
+  color: #77685e;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.kiosk-spinner {
+  width: 54px;
+  height: 54px;
+  border: 5px solid #e6ddd1;
+  border-top-color: #a45d43;
+  border-radius: 50%;
+  animation: kiosk-spin 0.9s linear infinite;
+}
+
+.transliteration-display {
+  width: min(100%, 1120px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(22px, 4vh, 38px);
+  text-align: center;
+}
+
+.transcript-caption {
+  color: #a45d43;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.transcript-raw {
+  margin-top: 12px;
+  color: #352923;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(30px, 6vw, 58px);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.syllable-cards-row {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.syllable-card {
+  min-width: 104px;
+  min-height: 126px;
+  padding: 16px;
+  border: 1px solid #e9e0d5;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #fffdf9;
+  box-shadow: 0 12px 30px rgba(65, 45, 32, 0.07);
+}
+
+.syllable-glyph {
+  min-height: 52px;
+  color: #352923;
+  font-family: 'Noto Sans Tagalog', sans-serif;
+  font-size: 42px;
+}
+
+.syllable-latin {
+  color: #77685e;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.transliteration-empty {
+  color: #77685e;
+  font-size: 16px;
+}
+
+.kiosk-actions {
+  width: min(100%, 620px);
+  display: flex;
+  gap: 14px;
+}
+
+.kiosk-action-btn {
+  min-height: 58px;
+  padding: 14px 24px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  flex: 1;
+  font-size: 15px;
+  font-weight: 800;
+  touch-action: manipulation;
+}
+
+.kiosk-action-btn.primary {
+  background: #a45d43;
+  color: #fff;
+}
+
+.kiosk-action-btn.secondary {
+  border-color: #e4dbd0;
+  background: #fffdf9;
+  color: #77685e;
+}
+
+.kiosk-back-button {
+  min-width: 200px;
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.kiosk-error {
+  max-width: 620px;
+  margin: 14px auto 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #fbe9e5;
+  color: #a33e31;
+  font-size: 14px;
+  text-align: center;
+}
+
+.kiosk-footer {
+  padding-top: 18px;
+  color: #a18e80;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-align: center;
+}
+
+.kiosk-footer span {
+  padding: 0 6px;
+  color: #a45d43;
+}
+
+@keyframes kiosk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .kiosk-shell {
+    padding: 18px;
+  }
+
+  .kiosk-actions {
+    flex-direction: column-reverse;
+  }
+
+  .kiosk-action-btn {
+    width: 100%;
+    min-height: 62px;
+  }
+
+  .syllable-card {
+    min-width: 86px;
+    min-height: 108px;
+  }
+}
+
+@media (max-height: 700px) {
+  .kiosk-shell {
+    padding-top: 14px;
+    padding-bottom: 10px;
+  }
+
+  .kiosk-title {
+    margin-top: 7px;
+  }
+
+  .kiosk-instructions {
+    margin-top: 5px;
+  }
+
+  .kiosk-recording-panel .kiosk-microphone-area {
+    height: 138px;
+    margin-top: 0;
+  }
+
+  .kiosk-recording-panel .kiosk-microphone-area .ring-one {
+    width: 106px;
+    height: 106px;
+  }
+
+  .kiosk-recording-panel .kiosk-microphone-area .ring-two {
+    width: 130px;
+    height: 130px;
+  }
+
+  .kiosk-recording-panel .kiosk-microphone-area .ring-three {
+    width: 154px;
+    height: 154px;
+  }
+
+  .kiosk-recording-panel .visualizer-container {
+    min-height: 36px;
+  }
+
+  .kiosk-recording-panel .audio-visualizer {
+    height: 36px;
+  }
+
+  .kiosk-recording-panel .push-to-talk-button {
+    min-height: 64px;
+    margin-top: 6px;
+  }
+
+  .kiosk-footer {
+    padding-top: 6px;
+  }
+}
