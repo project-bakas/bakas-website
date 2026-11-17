@@ -1,6 +1,8 @@
 const { parseFile } = require('music-metadata');
 const { upsertActiveAudioSession } = require('../models/KioskSession');
 const { analyzeProsody } = require('./subtasks/dspEngine');
+const { countSyllables } = require('./subtasks/syllabificationEngine');
+const { transliterateText } = require('./subtasks/transliterationEngine');
 
 async function processBakasAudio(file, sessionId, userSyllables) {
     const metadata = await parseFile(file.path);
@@ -19,14 +21,19 @@ async function processBakasAudio(file, sessionId, userSyllables) {
         sampleRateHz: file.sampleRate
     });
 
-    // DSP Analysis
-    const dspMetrics = await analyzeProsody(file.path, userSyllables);
-
     // Transcription (Mocked/Stubbed)
-    const transcribedText = "testing"; 
+    const transcribedText = "mabuhay biñan"; // Placeholder for actual transcription logic
+
+    // Syllabication Logic
+    const syllableObjects = syllabify(transcribedText);
+    // Filter out standalone consonants to get the true spoken syllable count for DSP
+    const spokenSyllableCount = syllableObjects.filter(s => s.vowel !== null).length;
+
+    // DSP Analysis
+    const dspMetrics = await analyzeProsody(file.path, spokenSyllableCount, userSyllables);
 
     // Transliteration (Mocked/Stubbed)
-    const baybayinCharacters = ["ᜆ", "ᜒ", "ᜐ", "᜔", "ᜆ", "ᜒ", "ᜅ", "᜔"]; 
+    const baybayinCharacters = ["ᜋ", "ᜊ", "ᜓ", "ᜑ", "ᜌ", "᜔"];
 
     // G-Code Compilation (Mocked/Stubbed)
     const finalGCode = "G21\nG90\nG0 Z5.0\n; Placeholder G-code"; 
@@ -36,9 +43,11 @@ async function processBakasAudio(file, sessionId, userSyllables) {
         fileId: file.filename,
         durationSeconds,
         sampleRateHz,
+        text: transcribedText,
+        syllables: syllableObjects,
+        syllableCount: spokenSyllableCount,
         session: dbRecord,
         metrics: dspMetrics,
-        text: transcribedText,
         baybayin: baybayinCharacters,
         gcode: finalGCode
     };
