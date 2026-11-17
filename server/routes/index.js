@@ -8,7 +8,7 @@ const prosodyRoutes = require('./api/prosody');
 const transliterateRoutes = require('./api/transliterate');
 
 // Mount the routes
-router.use('/api/kiosk', mainRoutes); 
+router.use('/api/kioskMain', mainRoutes); 
 
 router.use('/api/audio', audioRoutes);       // Tests just Multer + Database save
 router.use('/api/prosody', prosodyRoutes);   // Tests just Python DSP math

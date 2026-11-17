@@ -7,7 +7,6 @@ const { upsertActiveAudioSession } = require('../../models/KioskSession');
 
 // Route for isolated audio ingestion testing (bypasses the main pipeline)
 router.post('/upload', upload, async (req, res) => {
-    // 1. Validate File and Session
     if (!req.file) {
         return res.status(400).json({ status: 'error', message: 'An audio file is required.' });
     }
