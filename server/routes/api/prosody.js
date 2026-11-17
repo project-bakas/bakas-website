@@ -15,7 +15,6 @@ router.post('/analyze', upload, async (req, res) => {
     try {
         const dspMetrics = await analyzeProsody(req.file.path, syllables);
 
-        // Delete the temporary file immediately 
         await fs.unlink(req.file.path).catch(() => {});
 
         // Return only the raw DSP metrics

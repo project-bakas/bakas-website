@@ -2,41 +2,56 @@ const express = require('express');
 const router = express.Router();
 const fs = require('node:fs/promises');
 const upload = require('../../middlewares/uploadMiddleware');
-const { processBakasAudio } = require('../../services/mainPipeline');
+const { parseFile } = require('music-metadata');
+const { upsertActiveAudioSession } = require('../../models/KioskSession');
 
+// Route for isolated audio ingestion testing (bypasses the main pipeline)
 router.post('/upload', upload, async (req, res) => {
-  if (!req.file) {
-    return res.status(400).json({ status: 'error', message: 'An audio file is required.' });
-  }
+    // 1. Validate File and Session
+    if (!req.file) {
+        return res.status(400).json({ status: 'error', message: 'An audio file is required.' });
+    }
 
-  const sessionId = req.body.sessionId;
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId || '')) {
-    await fs.unlink(req.file.path).catch(() => {});
-    return res.status(400).json({ status: 'error', message: 'A valid sessionId is required.' });
-  }
+    const sessionId = req.body.sessionId;
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId || '')) {
+        await fs.unlink(req.file.path).catch(() => {});
+        return res.status(400).json({ status: 'error', message: 'A valid sessionId is required.' });
+    }
 
-  const syllables = req.body.syllables || 1; // Default to 1 if not provided to prevent division by 0
+    try {
+        const metadata = await parseFile(req.file.path);
+        const durationSeconds = metadata.format.duration;
+        const sampleRateHz = metadata.format.sampleRate;
 
-  try {
-        // 2. Hand off to the central pipeline
-        const kioskResult = await processBakasAudio(req.file, sessionId, syllables);
+        if (!Number.isFinite(durationSeconds) || !Number.isFinite(sampleRateHz)) {
+            await fs.unlink(req.file.path).catch(() => {});
+            return res.status(400).json({ status: 'error', message: 'Audio duration or sample rate could not be determined.' });
+        }
 
-        // 3. Return the massive compiled payload to Thunderclient/React
+        await upsertActiveAudioSession({
+            sessionId,
+            filePath: req.file.filename,
+            durationSeconds,
+            sampleRateHz,
+        });
+
         return res.status(200).json({
             status: 'success',
-            data: kioskResult
+            message: 'Database ingestion passed QA',
+            fileId: req.file.filename,
+            durationSeconds,
+            sampleRateHz
         });
 
     } catch (error) {
-        console.error("Pipeline Error:", error);
+        console.error("Isolated Audio Ingestion Error:", error);
         
-        // Clean up the uploaded file if the pipeline fails
         await fs.unlink(req.file.path).catch(() => {});
         
         const statusCode = error.code === 'SUPABASE_CONFIG_MISSING' ? 503 : 500;
         return res.status(statusCode).json({ 
             status: 'error', 
-            message: statusCode === 503 ? 'Audio session storage is not configured.' : 'Kiosk processing failed.', 
+            message: statusCode === 503 ? 'Audio session storage is not configured.' : 'Database ingestion failed.', 
             details: error.message 
         });
     }

@@ -1,27 +1,21 @@
 // require('dotenv').config();
-
 const express = require('express');
 const http = require('http');
 const cors = require('cors');
 const { initializeWebSockets } = require('./config/websocket');
 
 // Route handlers
-const audioRoutes = require('./routes/api/audio');
-const transliterateRoutes = require('./routes/api/transliterate');
-const prosodyRoutes = require('./routes/api/prosody');
+const mainRoutes = require('./routes/index');
 
 const app = express();
 const server = http.createServer(app);
 
-// Core Middleware
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Mount API Route Paths
-app.use('/api/audio', audioRoutes);
-app.use('/api/transcribe', transliterateRoutes);
-app.use('/api/prosody', prosodyRoutes);
+// Mount the routes
+app.use('/', mainRoutes);
 
 // Health Check Endpoint
 app.get('/api/health', (req, res) => {
