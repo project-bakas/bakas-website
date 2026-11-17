@@ -11,7 +11,7 @@ paths:
   /audio/upload:
     post:
       summary: Upload Audio Ingestion Stream (BW-26)
-      description: Receives raw PCM `.wav` audio binary from the tablet client, saves to buffer, and registers file metadata.
+      description: Receives `.wav` or `.webm` audio from the tablet client, saves it to temporary storage, and registers file metadata.
       requestBody:
         required: true
         content:
@@ -25,7 +25,7 @@ paths:
                 audio:
                   type: string
                   format: binary
-                  description: Recorded spoken voice audio blob (.wav format, max 10MB).
+                  description: Recorded spoken voice audio blob (.wav or .webm, max 10MB). Generic MIME types are accepted for these extensions; the audio metadata must still be readable.
                 sessionId:
                   type: string
                   format: uuid
@@ -52,6 +52,10 @@ paths:
                     example: 44100
         '400':
           description: Invalid file format or missing session parameters.
+        '413':
+          description: Audio file exceeds the 10MB limit.
+        '503':
+          description: Supabase audio session storage is not configured.
 
   /transcribe:
     post:
