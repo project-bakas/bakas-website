@@ -1,29 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const fs = require('node:fs/promises');
-const { execFile } = require('child_process');
-const path = require('path');
-const { parseFile } = require('music-metadata');
 const upload = require('../../middlewares/uploadMiddleware');
-const { upsertActiveAudioSession } = require('../../models/KioskSession');
-const PYTHON_SCRIPT_PATH = path.join(__dirname, "../../../python_dsp/prosody_analysis.py"); // Adjust relative path as needed
-
-function analyzeProsody(filePath, syllables) {
-    return new Promise((resolve, reject) => {
-        execFile('python', [PYTHON_SCRIPT_PATH, '--audio', filePath, '--syllables', syllables], (error, stdout, stderr) => {
-            if (error) {
-                return reject(stderr || error.message);
-            }
-            try {
-                // Parse the JSON string printed by your Python script
-                const result = JSON.parse(stdout); 
-                resolve(result);
-            } catch (parseError) {
-                reject("Failed to parse Python output: " + stdout);
-            }
-        });
-    });
-}
+const { processBakasAudio } = require('../../services/mainPipeline');
 
 router.post('/upload', upload, async (req, res) => {
   if (!req.file) {
@@ -36,60 +15,31 @@ router.post('/upload', upload, async (req, res) => {
     return res.status(400).json({ status: 'error', message: 'A valid sessionId is required.' });
   }
 
-  let durationSeconds;
-  let sampleRateHz;
+  const syllables = req.body.syllables || 1; // Default to 1 if not provided to prevent division by 0
 
   try {
-    const metadata = await parseFile(req.file.path);
-    durationSeconds = metadata.format.duration;
-    sampleRateHz = metadata.format.sampleRate;
-  } catch (error) {
-    await fs.unlink(req.file.path).catch(() => {});
-    return res.status(400).json({ status: 'error', message: 'Audio metadata could not be read.' });
-  }
+        // 2. Hand off to the central pipeline
+        const kioskResult = await processBakasAudio(req.file, sessionId, syllables);
 
-  if (!Number.isFinite(durationSeconds) || !Number.isFinite(sampleRateHz)) {
-    await fs.unlink(req.file.path).catch(() => {});
-    return res.status(400).json({ status: 'error', message: 'Audio duration or sample rate could not be determined.' });
-  }
+        // 3. Return the massive compiled payload to Thunderclient/React
+        return res.status(200).json({
+            status: 'success',
+            data: kioskResult
+        });
 
-  try {
-    await upsertActiveAudioSession({
-      sessionId,
-      filePath: req.file.filename,
-      durationSeconds,
-      sampleRateHz,
-    });
-  } catch (error) {
-    await fs.unlink(req.file.path).catch(() => {});
-    const statusCode = error.code === 'SUPABASE_CONFIG_MISSING' ? 503 : 500;
-    return res.status(statusCode).json({
-      status: 'error',
-      message: statusCode === 503 ? 'Audio session storage is not configured.' : 'Audio session could not be saved.',
-    });
-  }
-
-  let dspResult;
-  try {
-    const syllables = req.body.syllables || 1; // Default to 1 if not provided to prevent division by 0
-    
-    dspResult = await analyzeProsody(req.file.path, syllables);
-  } catch (error) {
-    console.error("DSP API Error:", error);
-    return res.status(500).json({ 
-        status: 'error', 
-        message: 'Audio saved, but DSP analysis failed.', 
-        details: error 
-    });
-  }
-
-  return res.status(200).json({
-    status: 'success',
-    fileId: req.file.filename,
-    durationSeconds,
-    sampleRateHz,
-    dspMetrics: dspResult
-  });
+    } catch (error) {
+        console.error("Pipeline Error:", error);
+        
+        // Clean up the uploaded file if the pipeline fails
+        await fs.unlink(req.file.path).catch(() => {});
+        
+        const statusCode = error.code === 'SUPABASE_CONFIG_MISSING' ? 503 : 500;
+        return res.status(statusCode).json({ 
+            status: 'error', 
+            message: statusCode === 503 ? 'Audio session storage is not configured.' : 'Kiosk processing failed.', 
+            details: error.message 
+        });
+    }
 });
 
 module.exports = router;
