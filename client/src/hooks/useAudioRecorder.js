@@ -1,114 +1,105 @@
-import { useState, useRef, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 function useAudioRecorder() {
   const [isRecording, setIsRecording] = useState(false);
   const [audioURL, setAudioURL] = useState(null);
   const [error, setError] = useState('');
-  const [stream, setStream] = useState(null); //ADDED: Store the microphone stream in state to pass it to the visualizer
+  const [stream, setStream] = useState(null);
 
   const recorder = useRef(null);
   const audioStream = useRef(null);
   const audioChunks = useRef([]);
+  const audioURLRef = useRef(null);
+  const audioBlobRef = useRef(null);
 
-  // Start recording
+  function clearRecording() {
+    if (audioURLRef.current) {
+      URL.revokeObjectURL(audioURLRef.current);
+      audioURLRef.current = null;
+    }
+    audioBlobRef.current = null;
+    audioChunks.current = [];
+    setAudioURL(null);
+    setError('');
+  }
+
   async function startRecording() {
+    clearRecording();
     try {
-      setError('');
-
-      // Check microphone availability
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error('Microphone access is not available.');
+      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+        throw new Error('Audio recording is not supported by this browser.');
       }
 
-      // Ask permission to use the microphone
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: true,
-      });
-
-      audioStream.current = stream;
-      setStream(stream); //ADDED: send the stream to the visualizer
+      const activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioStream.current = activeStream;
       audioChunks.current = [];
+      setStream(activeStream);
 
-      // Create the recorder
-      const mediaRecorder = new MediaRecorder(stream);
+      const mediaRecorder = new MediaRecorder(activeStream);
       recorder.current = mediaRecorder;
-
-      // Save the recorded audio
       mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          audioChunks.current.push(event.data);
-        }
+        if (event.data.size > 0) audioChunks.current.push(event.data);
       };
-
-      // Save audio when recording stops
       mediaRecorder.onstop = () => {
-        const audioBlob = new Blob(audioChunks.current, {
-          type: mediaRecorder.mimeType,
+        const blob = new Blob(audioChunks.current, {
+          type: mediaRecorder.mimeType || 'audio/webm',
         });
-
-        const url = URL.createObjectURL(audioBlob);
-
-        setAudioURL(url);
+        audioBlobRef.current = blob;
+        if (blob.size > 0) {
+          audioURLRef.current = URL.createObjectURL(blob);
+          setAudioURL(audioURLRef.current);
+        }
         setIsRecording(false);
-
-        // Turn off the microphone
-        stream.getTracks().forEach((track) => track.stop());
+        activeStream.getTracks().forEach((track) => track.stop());
         audioStream.current = null;
-        setStream(null); //ADDED: Tell the visualizer that the stream is gone
+        setStream(null);
       };
 
       mediaRecorder.start();
       setIsRecording(true);
-
-    } catch (err) {
-      setError(err.message || 'Unable to access the microphone.');
-      setIsRecording(false);
-      setStream(null); //ADDED: Clear the stream if an error occurs
-
-      // Stop microphone if an error occurs
+      return true;
+    } catch (error) {
       if (audioStream.current) {
         audioStream.current.getTracks().forEach((track) => track.stop());
         audioStream.current = null;
       }
+      setStream(null);
+      setIsRecording(false);
+      setError(error.message || 'Unable to access the microphone.');
+      return false;
     }
   }
 
-  // Stop recording
   function stopRecording() {
-    if (recorder.current && recorder.current.state === 'recording') {
-      recorder.current.stop();
-    }
-  }
-
-  // Clear the recorded audio
-  function clearRecording() {
-    if (audioURL) {
-      URL.revokeObjectURL(audioURL);
+    const activeRecorder = recorder.current;
+    if (!activeRecorder || activeRecorder.state !== 'recording') {
+      return Promise.resolve(audioBlobRef.current);
     }
 
-    setAudioURL(null);
-    setError('');
-    audioChunks.current = [];
+    return new Promise((resolve) => {
+      activeRecorder.addEventListener(
+        'stop',
+        () => resolve(audioBlobRef.current),
+        { once: true }
+      );
+      activeRecorder.stop();
+    });
   }
 
-  // Clean up when leaving the dashboard
-  useEffect(() => {
-    return () => {
-      if (recorder.current?.state === 'recording') {
-        recorder.current.stop();
-      }
-
-      if (audioStream.current) {
-        audioStream.current.getTracks().forEach((track) => track.stop());
-      }
-    };
-  }, []);
+  useEffect(
+    () => () => {
+      if (recorder.current?.state === 'recording') recorder.current.stop();
+      audioStream.current?.getTracks().forEach((track) => track.stop());
+      if (audioURLRef.current) URL.revokeObjectURL(audioURLRef.current);
+    },
+    []
+  );
 
   return {
     isRecording,
     audioURL,
     error,
-    stream, //ADDED: App.jsx passes this to AudioVisualizerCanvas.jsx so it can visualize the sound while recording
+    stream,
     startRecording,
     stopRecording,
     clearRecording,
@@ -116,6 +107,3 @@ function useAudioRecorder() {
 }
 
 export default useAudioRecorder;
-
-
-

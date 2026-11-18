@@ -1,12 +1,16 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
+import { KioskStateProvider } from './context/KioskStateContext.jsx';
 import './index.css';
 import './App.css';
+import './assets/styles/kiosk.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <App />
+    <KioskStateProvider>
+      <App />
+    </KioskStateProvider>
   </React.StrictMode>
 );
 
