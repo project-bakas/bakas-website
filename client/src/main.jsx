@@ -7,11 +7,10 @@ import './App.css';
 import './assets/styles/kiosk.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
+
     <KioskStateProvider>
       <App />
     </KioskStateProvider>
-  </React.StrictMode>
 );
 
 

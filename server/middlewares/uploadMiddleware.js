@@ -36,7 +36,7 @@ const parser = multer({
     }
     callback(null, true);
   },
-}).single('audio');
+}).single('audioFile');
 
 module.exports = (req, res, next) => {
   parser(req, res, (error) => {
