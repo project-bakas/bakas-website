@@ -1,7 +1,7 @@
 const { parseFile } = require('music-metadata');
 const { upsertActiveAudioSession } = require('../models/KioskSession');
 const { analyzeProsody } = require('./subtasks/dspEngine');
-const { countSyllables } = require('./subtasks/syllabificationEngine');
+const { syllabify } = require('./subtasks/syllabificationEngine');
 const { transliterateText } = require('./subtasks/transliterationEngine');
 
 async function processBakasAudio(file, sessionId, userSyllables) {
@@ -32,8 +32,9 @@ async function processBakasAudio(file, sessionId, userSyllables) {
     // DSP Analysis
     const dspMetrics = await analyzeProsody(file.path, spokenSyllableCount, userSyllables);
 
-    // Transliteration (Mocked/Stubbed)
-    const baybayinCharacters = ["ᜋ", "ᜊ", "ᜓ", "ᜑ", "ᜌ", "᜔"];
+    // Transliteration
+    const transliterationData = transliterateText(transcribedText);
+    const baybayinGlyphMap = transliterationData.glyphMap;
 
     // G-Code Compilation (Mocked/Stubbed)
     const finalGCode = "G21\nG90\nG0 Z5.0\n; Placeholder G-code"; 
@@ -48,7 +49,7 @@ async function processBakasAudio(file, sessionId, userSyllables) {
         syllableCount: spokenSyllableCount,
         session: dbRecord,
         metrics: dspMetrics,
-        baybayin: baybayinCharacters,
+        baybayin: baybayinGlyphMap,
         gcode: finalGCode
     };
 }

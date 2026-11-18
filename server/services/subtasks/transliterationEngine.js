@@ -1,5 +1,5 @@
 /**
- * Transliteration engine (BW-27): syllables -> Baybayin glyph map.
+ * Transliteration engine: syllables -> Baybayin glyph map.
  *
  * Takes the output of syllabificationEngine and looks up the Baybayin base glyph
  * and kudlit for each syllable. Also holds the POST /api/transcribe handler.
@@ -83,6 +83,7 @@ function toGlyphEntries({ text, consonant, vowel }) {
  * @param {string} text
  * @returns {{ syllables: string[], glyphMap: object[] }}
  */
+
 function transliterateText(text) {
   const syllables = syllabify(text);
   return {
@@ -91,34 +92,4 @@ function transliterateText(text) {
   };
 }
 
-// ---------------------------------------------------------------------------
-// Express handler
-// ---------------------------------------------------------------------------
-
-// POST /api/transcribe  (BW-27)
-// Body: { transcript: string, language?: "tl" }
-const transliterate = (req, res) => {
-  try {
-    const { transcript, language = 'tl' } = req.body || {};
-
-    if (typeof transcript !== 'string' || !transcript.trim()) {
-      return res.status(400).json({ status: 'error', message: 'transcript is required' });
-    }
-    if (language !== 'tl') {
-      return res.status(400).json({ status: 'error', message: 'only language "tl" is supported' });
-    }
-
-    const { syllables, glyphMap } = transliterateText(transcript);
-    if (syllables.length === 0) {
-      return res
-        .status(422)
-        .json({ status: 'error', message: 'transcript has no transliterable letters' });
-    }
-
-    return res.status(200).json({ status: 'success', syllables, glyphMap });
-  } catch (err) {
-    return res.status(500).json({ status: 'error', message: err.message });
-  }
-};
-
-module.exports = { transliterate, transliterateText };
+module.exports = { transliterateText };
