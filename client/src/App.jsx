@@ -1,59 +1,29 @@
-import { useEffect, useState } from 'react';
-import { fetchTransliteration } from './services/api';
-import { socket, WS_EVENTS } from './services/websocketClient';
 
-export default function App() {
-  const [apiResult, setApiResult] = useState(null);
-  const [socketStatus, setSocketStatus] = useState('Disconnected');
-  const [pongData, setPongData] = useState(null);
+import KioskShell from './components/kiosk/KioskShell.jsx';
+import { processBakasKioskAudio } from './services/api.js'; 
 
-  useEffect(() => {
-    // 1. Test REST API Contract
-    fetchTransliteration('Mabuhay')
-      .then((data) => setApiResult(data))
-      .catch((err) => setApiResult({ error: err.message }));
+function App() {
+  
+  const handleBackendIntegration = async (audioBlob) => {
+    const sessionId = "123e4567-e89b-12d3-a456-426614174000"; // FOR TESTING ONLY
 
-    // 2. Test Socket.io Real-Time Connection
-    socket.connect();
+    const transcript = "ako ay si"; // FOR TESTING ONLY
 
-    socket.on('connect', () => {
-      setSocketStatus(`Connected (Socket ID: ${socket.id})`);
+    const kioskData = await processBakasKioskAudio(audioBlob, sessionId, transcript);
 
-      // Emit heartbeat ping to server
-      socket.emit(WS_EVENTS.HEARTBEAT_PING, {
-        event: 'PING',
-        deviceId: 'REACT_CLIENT_TEST',
-      });
-    });
+    console.log("RAW BACKEND PAYLOAD:", kioskData);
 
-    socket.on(WS_EVENTS.HEARTBEAT_PONG, (data) => {
-      setPongData(data);
-    });
-
-    socket.on('disconnect', () => {
-      setSocketStatus('Disconnected');
-    });
-
-    return () => {
-      socket.disconnect();
+    return {
+      transcript: kioskData.text || transcript, 
+      syllables: (kioskData.syllableBreakdown || []).map(s => s.text), 
+      tokens: (kioskData.baybayin || []).map(b => ({
+        syllable: b.syllable,
+        glyph: b.baseGlyph,
+      }))
     };
-  }, []);
+  };
 
-  return (
-    <div style={{ padding: '2rem', fontFamily: 'system-ui, sans-serif', maxWidth: '600px' }}>
-      <h2>B.A.K.A.S. Frontend Integration Check</h2>
-
-      <div style={{ background: '#f4f4f5', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>
-        <h3>1. REST API (/api/transcribe)</h3>
-        <pre>{JSON.stringify(apiResult, null, 2)}</pre>
-      </div>
-
-      <div style={{ background: '#f4f4f5', padding: '1rem', borderRadius: '8px' }}>
-        <h3>2. WebSocket (/plotter)</h3>
-        <p><strong>Status:</strong> {socketStatus}</p>
-        <p><strong>Heartbeat Pong Payload:</strong></p>
-        <pre>{JSON.stringify(pongData, null, 2)}</pre>
-      </div>
-    </div>
-  );
+  return <KioskShell onRecordingComplete={handleBackendIntegration} />;
 }
+
+export default App;
