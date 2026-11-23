@@ -1,0 +1,89 @@
+/* Mobile-First Shell (Phones - 1 Column) */
+.gallery-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+  font-family: sans-serif;
+}
+
+.gallery-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.gallery-header h1 {
+  font-size: 1.5rem;
+  color: #222;
+  margin-bottom: 8px;
+}
+
+.gallery-header p {
+  font-size: 0.95rem;
+  color: #555;
+}
+
+/* Grid Layout - Starts as 1 column on mobile */
+.artwork-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+/* Individual Card Styling */
+.artwork-card {
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.baybayin-preview {
+  background: #f9f7f2;
+  border-radius: 8px;
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 12px;
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tagalog-text {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #333;
+  margin: 0 0 6px 0;
+}
+
+.artwork-meta {
+  font-size: 0.8rem;
+  color: #777;
+}
+
+/* Tablet View (Screens 600px and wider -> 2 Columns) */
+@media (min-width: 600px) {
+  .gallery-shell {
+    padding: 24px;
+  }
+  .artwork-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+}
+
+/* Laptop / Desktop View (Screens 992px and wider -> 3 Columns) */
+@media (min-width: 992px) {
+  .gallery-header h1 {
+    font-size: 2rem;
+  }
+  .artwork-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+}

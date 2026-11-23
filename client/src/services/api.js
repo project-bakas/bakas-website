@@ -22,3 +22,20 @@ export async function processBakasKioskAudio(audioBlob, sessionId, transcript) {
         throw error;
     }
 }
+
+// NEW: Fetches saved Baybayin artworks for the public gallery
+export async function fetchPublicGallery() {
+  try {
+    const response = await fetch('http://localhost:5000/api/gallery');
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || `Backend error: ${response.status}`);
+    }
+
+    return result.data;
+  } catch (error) {
+    console.error("Gallery API not ready yet, using fallback:", error);
+    throw error;
+  }
+}
