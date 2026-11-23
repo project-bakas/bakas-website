@@ -1,8 +1,14 @@
 
 import KioskShell from './components/kiosk/KioskShell.jsx';
+import PublicGalleryPage from './pages/PublicGalleryPage.jsx';
 import { processBakasKioskAudio } from './services/api.js'; 
 
 function App() {
+
+  // Check if the browser URL ends with "/gallery"
+  if (window.location.pathname === '/gallery') {
+    return <PublicGalleryPage />;
+  }
   
   const handleBackendIntegration = async (audioBlob) => {
     const sessionId = "123e4567-e89b-12d3-a456-426614174000"; // FOR TESTING ONLY
