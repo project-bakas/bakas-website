@@ -11,7 +11,12 @@ router.post('/upload', upload, async (req, res) => {
         return res.status(400).json({ status: 'error', message: 'An audio file is required.' });
     }
 
-    const sessionId = req.body.sessionId;
+    const sessionId = (req.body || {}).sessionId;
+    if (req.admin.sessionId !== sessionId) {
+        await fs.unlink(req.file.path).catch(() => {});
+        return res.status(403).json({ status: 'error', message: 'The sessionId does not match the authenticated kiosk session.' });
+    }
+
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId || '')) {
         await fs.unlink(req.file.path).catch(() => {});
         return res.status(400).json({ status: 'error', message: 'A valid sessionId is required.' });
