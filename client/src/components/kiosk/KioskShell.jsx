@@ -21,7 +21,7 @@ function getGlyphCards(syllables, glyphs) {
   });
 }
 
-export default function KioskShell({ onRecordingComplete }) {
+export default function KioskShell({ onRecordingComplete, onLogout }) {
   const {
     kioskState,
     setState,
@@ -125,6 +125,9 @@ export default function KioskShell({ onRecordingComplete }) {
         <span className={`kiosk-status-pill ${kioskState.toLowerCase()}`}>
           {kioskState}
         </span>
+        <button type="button" onClick={onLogout} className="kiosk-action-btn secondary">
+          Sign out
+        </button>
       </header>
 
       <section className="kiosk-stage" aria-live="polite">
