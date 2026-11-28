@@ -40,7 +40,7 @@ async function processBakasAudio(file, sessionId, manualTranscript) {
     const dspMetrics = await analyzeProsody(wavFilePath, spokenSyllableCount);
 
     // Transliteration
-    const transliterationData = transliterateText(transcribedText);
+    const transliterationData = transliterateText(transcribedText, dspMetrics);
     const baybayinGlyphMap = transliterationData.glyphMap;
 
     // G-Code Compilation (Mocked/Stubbed)
@@ -57,6 +57,8 @@ async function processBakasAudio(file, sessionId, manualTranscript) {
         syllableCount: spokenSyllableCount,
         metrics: dspMetrics,
         baybayin: baybayinGlyphMap,
+        glyphVectors: baybayinGlyphMap,
+        strokeModifiers: baybayinGlyphMap[0]?.strokeModifiers || null,
         gcode: finalGCode
     };
 }
