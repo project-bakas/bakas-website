@@ -77,6 +77,32 @@ paths:
                   type: string
                   default: "tl"
                   example: "tl"
+                rvol:
+                  type: number
+                  minimum: 0.5
+                  maximum: 1.5
+                  description: Optional volume scale; scales glyph dimensions and stroke width.
+                  example: 1.25
+                rspeed:
+                  type: number
+                  minimum: 0.7
+                  maximum: 1.5
+                  description: Optional speech-speed scale; determines the plotter feedrate.
+                  example: 0.95
+                metrics:
+                  type: object
+                  description: Optional prosody metrics object; supports r_vol/r_speed DSP field names and feedrate.
+                  properties:
+                    rvol:
+                      type: number
+                    rspeed:
+                      type: number
+                    r_vol:
+                      type: number
+                    r_speed:
+                      type: number
+                    feedrate:
+                      type: integer
       responses:
         '200':
           description: Text successfully syllabified and converted to Baybayin glyph metadata.
@@ -110,7 +136,37 @@ paths:
                           example: "BOTTOM_DOT"
                         vectorPath:
                           type: string
-                          example: "M 10 20 C 20 40, 40 40, 50 20..."
+                          description: Glyph-specific local vector path in a normalized 64 by 64 viewBox.
+                        vectorViewBox:
+                          type: string
+                          example: "0 0 64 64"
+                        kudlitPath:
+                          type: string
+                          description: Local SVG path for the vowel modifier or virama, when present.
+                        svgPath:
+                          type: string
+                          description: Prosody-scaled SVG path in millimeters, including any kudlit mark.
+                        strokeModifiers:
+                          type: object
+                          properties:
+                            strokeWidthMm:
+                              type: number
+                            strokeHeightMm:
+                              type: number
+                            feedrateMmPerMin:
+                              type: integer
+                        coordinates:
+                          type: object
+                          properties:
+                            x:
+                              type: number
+                              description: Glyph's horizontal placement in millimeters.
+                            y:
+                              type: number
+                            width:
+                              type: number
+                            height:
+                              type: number
 
   /prosody:
     post:

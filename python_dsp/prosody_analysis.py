@@ -32,7 +32,11 @@ def analyze(filepath, syllables):
         "metrics": {
             "r_vol": r_vol,
             "r_speed": r_speed,
+            "rvol": r_vol,
+            "rspeed": r_speed,
             "feedrate": feedrate,
+            "calculatedFeedrate": feedrate,
+            "scaledHeightMm": round(40 * r_vol, 2),
             "duration": round(duration, 3),
             "raw_rms": round(rms_user, 5),
             "raw_sec_per_syllable": round(sec_per_syllable, 4)

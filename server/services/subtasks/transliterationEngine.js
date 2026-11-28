@@ -8,6 +8,8 @@
  */
 
 const { syllabify } = require('./syllabificationEngine');
+const { generateGlyphCoordinates } = require('./glyphVectorGenerator');
+const GLYPH_PATHS = require('./baybayinGlyphPaths.json').glyphs;
 
 // Matches the kudlitType enum in docs/openapi.yaml
 const KUDLIT = Object.freeze({
@@ -49,23 +51,13 @@ const CONSONANT_GLYPH = {
   y: 'ya',
 };
 
-// TODO: replace with the real stroke data once the glyph vectors are designed.
-// The plotter/G-code compiler will read these. Placeholder = the example path from openapi.yaml.
-const PLACEHOLDER_PATH = 'M 10 20 C 20 40, 40 40, 50 20';
-const GLYPH_PATHS = Object.fromEntries(
-  [...new Set([...Object.values(VOWEL_GLYPH), ...Object.values(CONSONANT_GLYPH)])].map(
-    (glyph) => [glyph, PLACEHOLDER_PATH]
-  )
-);
-
 /** Look up the glyph entries for one syllable (usually 1, 2 for ñ). */
 function toGlyphEntries({ text, consonant, vowel }) {
-  const entry = (baseGlyph, kudlitType) => ({
-    syllable: text,
-    baseGlyph,
-    kudlitType,
-    vectorPath: GLYPH_PATHS[baseGlyph],
-  });
+  const entry = (baseGlyph, kudlitType) => {
+    const vectorPath = GLYPH_PATHS[baseGlyph];
+    if (!vectorPath) throw new Error(`No Baybayin vector path is defined for glyph "${baseGlyph}".`);
+    return { syllable: text, baseGlyph, kudlitType, vectorPath };
+  };
 
   // Stand-alone vowel
   if (consonant === null) return [entry(VOWEL_GLYPH[vowel], KUDLIT.NONE)];
@@ -84,11 +76,14 @@ function toGlyphEntries({ text, consonant, vowel }) {
  * @returns {{ syllables: string[], glyphMap: object[] }}
  */
 
-function transliterateText(text) {
+function transliterateText(text, metrics) {
   const syllables = syllabify(text);
+  const glyphMap = syllables.flatMap(toGlyphEntries);
   return {
     syllables: syllables.map((s) => s.text),
-    glyphMap: syllables.flatMap(toGlyphEntries),
+    glyphMap: metrics
+      ? generateGlyphCoordinates(glyphMap, metrics)
+      : glyphMap,
   };
 }
 
