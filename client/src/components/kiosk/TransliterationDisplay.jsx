@@ -1,4 +1,7 @@
 import { useKioskState } from '../../context/KioskStateContext.jsx';
+// The configured ESLint rules do not recognize JSX element references.
+// eslint-disable-next-line no-unused-vars
+import VectorGlyphRenderer from './VectorGlyphRenderer.jsx';
 
 export default function TransliterationDisplay({
   transcript: propTranscript,
@@ -11,6 +14,7 @@ export default function TransliterationDisplay({
   const transcript = propTranscript ?? context.transcript;
   const syllables = propSyllables ?? context.syllables;
   const tokens = propTokens ?? context.tokens;
+  const metrics = context.metrics;
 
   const cards =
     tokens.length > 0 && typeof tokens[0] === 'object'
@@ -39,8 +43,8 @@ export default function TransliterationDisplay({
               className="syllable-card"
               role="listitem"
             >
-              <span className="syllable-glyph" lang="tl-Tglg">
-                {item.glyph}
+              <span className="syllable-glyph">
+                <VectorGlyphRenderer glyph={item} metrics={metrics} />
               </span>
               <span className="syllable-latin">{item.syllable}</span>
             </div>

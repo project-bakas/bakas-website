@@ -14,12 +14,14 @@ export function KioskStateProvider({ children }) {
   const [transcript, setTranscript] = useState('');
   const [syllables, setSyllables] = useState([]);
   const [tokens, setTokens] = useState([]);
+  const [metrics, setMetrics] = useState({});
   const [errorMessage, setErrorMessage] = useState('');
 
   const resetToIdle = useCallback(() => {
     setTranscript('');
     setSyllables([]);
     setTokens([]);
+    setMetrics({});
     setErrorMessage('');
     setKioskState(KIOSK_STATES.IDLE);
   }, []);
@@ -40,6 +42,8 @@ export function KioskStateProvider({ children }) {
       tokens,
       baybayinTokens: tokens,
       setTokens,
+      metrics,
+      setMetrics,
       errorMessage,
       setErrorMessage,
       resetToIdle,
@@ -51,6 +55,7 @@ export function KioskStateProvider({ children }) {
       transcript,
       syllables,
       tokens,
+      metrics,
       errorMessage,
       resetToIdle,
       sendToPlotter,
