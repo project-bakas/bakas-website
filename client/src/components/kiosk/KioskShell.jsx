@@ -13,10 +13,11 @@ function getGlyphCards(syllables, glyphs) {
         token && typeof token === 'object' && token.syllable
           ? token.syllable
           : syllable,
+      ...(token && typeof token === 'object' ? token : {}),
       glyph:
         typeof token === 'string'
           ? token
-          : token?.glyph || token?.character || '',
+          : token?.glyph || token?.character || token?.baseGlyph || '',
     };
   });
 }
@@ -28,6 +29,7 @@ export default function KioskShell({ onRecordingComplete }) {
     setTranscript,
     setSyllables,
     setTokens,
+    setMetrics,
     errorMessage,
     setErrorMessage,
     resetToIdle,
@@ -103,6 +105,7 @@ export default function KioskShell({ onRecordingComplete }) {
       setTranscript(result.transcript);
       setSyllables(syllables);
       setTokens(getGlyphCards(syllables, glyphs));
+      setMetrics(result.metrics || {});
       setErrorMessage('');
       setState(KIOSK_STATES.PREVIEW);
     } catch (error) {

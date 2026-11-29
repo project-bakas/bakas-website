@@ -15,11 +15,12 @@ function App() {
 
     return {
       transcript: kioskData.text || transcript, 
-      syllables: (kioskData.syllableBreakdown || []).map(s => s.text), 
-      tokens: (kioskData.baybayin || []).map(b => ({
-        syllable: b.syllable,
-        glyph: b.baseGlyph,
-      }))
+      syllables: (kioskData.syllables || kioskData.syllableBreakdown || []).map(
+        (syllable) =>
+          typeof syllable === 'string' ? syllable : syllable.text
+      ),
+      tokens: kioskData.baybayin || [],
+      metrics: kioskData.metrics || {},
     };
   };
 

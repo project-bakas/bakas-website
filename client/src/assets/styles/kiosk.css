@@ -236,10 +236,16 @@ body,
 }
 
 .syllable-glyph {
+  width: 52px;
+  height: 52px;
   min-height: 52px;
   color: #352923;
-  font-family: 'Noto Sans Tagalog', sans-serif;
-  font-size: 42px;
+}
+
+.vector-glyph-renderer {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .syllable-latin {
