@@ -1,25 +1,26 @@
-
 import KioskShell from './components/kiosk/KioskShell.jsx';
-import { processBakasKioskAudio } from './services/api.js'; 
+// import { processBakasKioskAudio } from './services/api.js'; // Uncomment when backend is ready
 
 function App() {
-  
   const handleBackendIntegration = async (audioBlob) => {
-    const sessionId = "123e4567-e89b-12d3-a456-426614174000"; // FOR TESTING ONLY
+    // Simulates a 1-second backend delay so you can test the flow without a server
+    await new Promise((resolve) => setTimeout(resolve, 1000));
 
-    const transcript = "ako ay si"; // FOR TESTING ONLY
-
-    const kioskData = await processBakasKioskAudio(audioBlob, sessionId, transcript);
-
-    console.log("RAW BACKEND PAYLOAD:", kioskData);
-
+    // DUMMY DATA FOR FRONTEND TESTING
     return {
-      transcript: kioskData.text || transcript, 
-      syllables: (kioskData.syllableBreakdown || []).map(s => s.text), 
-      tokens: (kioskData.baybayin || []).map(b => ({
-        syllable: b.syllable,
-        glyph: b.baseGlyph,
-      }))
+      transcript: 'Ako si James',
+      syllables: ['a', 'ko', 'si', 'dya', 'mes'],
+      tokens: [
+        { syllable: 'a', glyph: 'ᜀ' },
+        { syllable: 'ko', glyph: 'ᜃᜓ' },
+        { syllable: 'si', glyph: 'ᜐᜒ' },
+        { syllable: 'dya', glyph: 'ᜇ᜔ᜌ' },
+        { syllable: 'mes', glyph: 'ᜋᜒᜐ᜔' },
+      ],
+      prosody: {
+        volume: 78,
+        cadence: 65,
+      },
     };
   };
 
