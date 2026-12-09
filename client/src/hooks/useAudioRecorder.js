@@ -11,8 +11,9 @@ function useAudioRecorder() {
   const audioChunks = useRef([]);
   const audioURLRef = useRef(null);
   const audioBlobRef = useRef(null);
+  const isStartingRef = useRef(false);
 
-  function clearRecording() {
+  function clearRecording() { 
     if (audioURLRef.current) {
       URL.revokeObjectURL(audioURLRef.current);
       audioURLRef.current = null;
@@ -25,12 +26,20 @@ function useAudioRecorder() {
 
   async function startRecording() {
     clearRecording();
+    isStartingRef.current = true;
+
     try {
       if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
         throw new Error('Audio recording is not supported by this browser.');
       }
 
       const activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+      if (!isStartingRef.current) {
+        activeStream.getTracks().forEach((track) => track.stop());
+        return false;
+      }
+
       audioStream.current = activeStream;
       audioChunks.current = [];
       setStream(activeStream);
@@ -59,6 +68,7 @@ function useAudioRecorder() {
       setIsRecording(true);
       return true;
     } catch (error) {
+      isStartingRef.current = false;
       if (audioStream.current) {
         audioStream.current.getTracks().forEach((track) => track.stop());
         audioStream.current = null;
@@ -71,9 +81,11 @@ function useAudioRecorder() {
   }
 
   function stopRecording() {
+    isStartingRef.current = false;
+
     const activeRecorder = recorder.current;
     if (!activeRecorder || activeRecorder.state !== 'recording') {
-      return Promise.resolve(audioBlobRef.current);
+      return Promise.resolve(null);
     }
 
     return new Promise((resolve) => {
@@ -88,6 +100,7 @@ function useAudioRecorder() {
 
   useEffect(
     () => () => {
+      isStartingRef.current = false;
       if (recorder.current?.state === 'recording') recorder.current.stop();
       audioStream.current?.getTracks().forEach((track) => track.stop());
       if (audioURLRef.current) URL.revokeObjectURL(audioURLRef.current);

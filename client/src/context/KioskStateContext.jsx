@@ -14,12 +14,16 @@ export function KioskStateProvider({ children }) {
   const [transcript, setTranscript] = useState('');
   const [syllables, setSyllables] = useState([]);
   const [tokens, setTokens] = useState([]);
+  const [prosody, setProsody] = useState({ volume: 78, cadence: 65 });
+  const [audioUrl, setAudioUrl] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
   const resetToIdle = useCallback(() => {
     setTranscript('');
     setSyllables([]);
     setTokens([]);
+    setProsody({ volume: 78, cadence: 65 });
+    setAudioUrl('');
     setErrorMessage('');
     setKioskState(KIOSK_STATES.IDLE);
   }, []);
@@ -40,6 +44,10 @@ export function KioskStateProvider({ children }) {
       tokens,
       baybayinTokens: tokens,
       setTokens,
+      prosody,
+      setProsody,
+      audioUrl,
+      setAudioUrl,
       errorMessage,
       setErrorMessage,
       resetToIdle,
@@ -51,6 +59,8 @@ export function KioskStateProvider({ children }) {
       transcript,
       syllables,
       tokens,
+      prosody,
+      audioUrl,
       errorMessage,
       resetToIdle,
       sendToPlotter,

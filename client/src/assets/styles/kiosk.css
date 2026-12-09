@@ -5,27 +5,27 @@ body,
   min-width: 320px;
   min-height: 100%;
   margin: 0;
-  overflow: hidden;
 }
 
 .kiosk-shell {
   width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
-  padding: clamp(18px, 4vw, 52px);
+  padding: 16px clamp(18px, 4vw, 44px) 14px;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow-y: auto;
   overscroll-behavior: none;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
   color: #302722;
   background:
     radial-gradient(circle at 85% 12%, rgba(232, 217, 197, 0.62), transparent 28%),
     radial-gradient(circle at 8% 90%, rgba(233, 211, 199, 0.42), transparent 25%),
     #f5f2ec;
+  box-sizing: border-box;
+}
+
+.kiosk-shell * {
+  box-sizing: border-box;
 }
 
 .kiosk-header {
@@ -45,7 +45,7 @@ body,
 }
 
 .kiosk-status-pill {
-  padding: 9px 15px;
+  padding: 7px 14px;
   border: 1px solid #e6ddd1;
   border-radius: 999px;
   background: rgba(255, 253, 248, 0.88);
@@ -64,12 +64,15 @@ body,
   width: 100%;
   flex: 1;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
+  padding-top: 8px;
 }
 
+/* RECORDING / MICROPHONE SCREEN */
 .kiosk-recording-panel {
   width: min(100%, 700px);
+  margin: auto 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -84,17 +87,17 @@ body,
 }
 
 .kiosk-title {
-  margin-top: 16px;
+  margin-top: 12px;
   color: #352923;
   font-family: 'Playfair Display', serif;
-  font-size: clamp(34px, 6vw, 60px);
+  font-size: clamp(34px, 6vw, 56px);
   font-weight: 600;
 }
 
 .kiosk-instructions {
-  margin-top: 12px;
+  margin-top: 10px;
   color: #77685e;
-  font-size: clamp(15px, 2vw, 19px);
+  font-size: clamp(15px, 2vw, 18px);
 }
 
 .kiosk-recording-panel .kiosk-microphone-area {
@@ -141,10 +144,10 @@ body,
 
 .kiosk-recording-panel .push-to-talk-button {
   width: min(100%, 360px);
-  min-height: 76px;
+  min-height: 72px;
   margin-top: 12px;
   border-radius: 16px;
-  font-size: clamp(16px, 2.5vw, 21px);
+  font-size: clamp(16px, 2.5vw, 20px);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -156,18 +159,20 @@ body,
   transform: scale(0.98);
 }
 
+/* LOADING SCREEN */
 .kiosk-loading {
   width: min(100%, 640px);
+  margin: auto 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
   text-align: center;
 }
 
 .kiosk-loading h1 {
   font-family: 'Playfair Display', serif;
-  font-size: clamp(28px, 5vw, 44px);
+  font-size: clamp(28px, 5vw, 42px);
 }
 
 .kiosk-loading p {
@@ -178,107 +183,12 @@ body,
 }
 
 .kiosk-spinner {
-  width: 54px;
-  height: 54px;
+  width: 50px;
+  height: 50px;
   border: 5px solid #e6ddd1;
   border-top-color: #a45d43;
   border-radius: 50%;
   animation: kiosk-spin 0.9s linear infinite;
-}
-
-.transliteration-display {
-  width: min(100%, 1120px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(22px, 4vh, 38px);
-  text-align: center;
-}
-
-.transcript-caption {
-  color: #a45d43;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-.transcript-raw {
-  margin-top: 12px;
-  color: #352923;
-  font-family: 'Playfair Display', serif;
-  font-size: clamp(30px, 6vw, 58px);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.syllable-cards-row {
-  width: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-}
-
-.syllable-card {
-  min-width: 104px;
-  min-height: 126px;
-  padding: 16px;
-  border: 1px solid #e9e0d5;
-  border-radius: 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: #fffdf9;
-  box-shadow: 0 12px 30px rgba(65, 45, 32, 0.07);
-}
-
-.syllable-glyph {
-  min-height: 52px;
-  color: #352923;
-  font-family: 'Noto Sans Tagalog', sans-serif;
-  font-size: 42px;
-}
-
-.syllable-latin {
-  color: #77685e;
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.transliteration-empty {
-  color: #77685e;
-  font-size: 16px;
-}
-
-.kiosk-actions {
-  width: min(100%, 620px);
-  display: flex;
-  gap: 14px;
-}
-
-.kiosk-action-btn {
-  min-height: 58px;
-  padding: 14px 24px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  flex: 1;
-  font-size: 15px;
-  font-weight: 800;
-  touch-action: manipulation;
-}
-
-.kiosk-action-btn.primary {
-  background: #a45d43;
-  color: #fff;
-}
-
-.kiosk-action-btn.secondary {
-  border-color: #e4dbd0;
-  background: #fffdf9;
-  color: #77685e;
 }
 
 .kiosk-back-button {
@@ -298,8 +208,261 @@ body,
   text-align: center;
 }
 
+/* DIGITAL PREVIEW & CONFIRMATION SCREEN */
+.preview-screen-container {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.preview-header-box {
+  text-align: center;
+}
+
+.preview-eyebrow {
+  color: #a45d43;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.preview-transcript {
+  margin: 4px 0 0;
+  color: #352923;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(26px, 4vw, 38px);
+  font-weight: 600;
+}
+
+.preview-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 16px;
+}
+
+.preview-side-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.preview-card {
+  padding: 18px 20px;
+  border: 1px solid #e9e0d5;
+  border-radius: 18px;
+  background: #fffdf9;
+  box-shadow: 0 12px 30px rgba(65, 45, 32, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card-section-label {
+  color: #a45d43;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* SCULPTED BAYBAYIN CANVAS */
+.sculpted-canvas {
+  flex: 1;
+  min-height: 170px;
+  padding: 16px;
+  border: 1px dashed #d8cbbd;
+  border-radius: 14px;
+  background: #faf7f2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.guide-tag {
+  margin: 0;
+  color: #a18e80;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.sculpted-glyph-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+}
+
+.sculpted-glyph-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.sculpted-character {
+  color: #352923;
+  font-family: 'Noto Sans Tagalog', sans-serif;
+  line-height: 1.1;
+}
+
+.sculpted-syllable-label {
+  color: #77685e;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ACOUSTIC METRICS PANEL */
+.metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.metric-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  color: #352923;
+}
+
+.metric-bar-bg {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #efe8de;
+  overflow: hidden;
+}
+
+.metric-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #a45d43;
+  transition: width 0.3s ease;
+}
+
+.metric-bar-fill.cadence {
+  background: #352923;
+}
+
+/* AUDIO PLAYBACK REPLAY */
+.kiosk-audio-player {
+  width: 100%;
+  height: 40px;
+  border-radius: 10px;
+}
+
+/* ACTION BUTTONS */
+.kiosk-actions {
+  width: min(100%, 620px);
+  display: flex;
+  gap: 14px;
+  margin-top: 2px;
+}
+
+.kiosk-action-btn {
+  min-height: 52px;
+  padding: 12px 24px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  flex: 1;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.kiosk-action-btn.primary {
+  background: #a45d43;
+  color: #ffffff;
+}
+
+.kiosk-action-btn.primary:hover {
+  background: #8f4d37;
+}
+
+.kiosk-action-btn.primary:active {
+  background: #352923;
+  transform: scale(0.98);
+}
+
+.kiosk-action-btn.secondary {
+  border-color: #e4dbd0;
+  background: #fffdf9;
+  color: #77685e;
+}
+
+.kiosk-action-btn.secondary:hover {
+  border-color: #a45d43;
+  color: #352923;
+}
+
+/* SIMULATED ESP32 PLOTTING LOADING SCREEN */
+.plotting-card {
+  width: 100%;
+  max-width: 520px;
+  margin: auto 0;
+  padding: 36px 28px;
+  border: 1px solid #e9e0d5;
+  border-radius: 22px;
+  background: #fffdf9;
+  box-shadow: 0 16px 40px rgba(65, 45, 32, 0.08);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.plotting-title {
+  margin: 0;
+  color: #352923;
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+}
+
+.plotting-subtitle {
+  margin: 0;
+  color: #77685e;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.plot-progress-track {
+  width: 100%;
+  height: 14px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: #efe8de;
+  overflow: hidden;
+}
+
+.plot-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #a45d43;
+  transition: width 0.4s ease;
+}
+
+.plot-percentage {
+  margin: 0;
+  color: #a45d43;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* FOOTER */
 .kiosk-footer {
-  padding-top: 18px;
+  padding-top: 12px;
   color: #a18e80;
   font-size: 10px;
   font-weight: 800;
@@ -318,9 +481,10 @@ body,
   }
 }
 
-@media (max-width: 640px) {
-  .kiosk-shell {
-    padding: 18px;
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .preview-grid {
+    grid-template-columns: 1fr;
   }
 
   .kiosk-actions {
@@ -329,63 +493,5 @@ body,
 
   .kiosk-action-btn {
     width: 100%;
-    min-height: 62px;
-  }
-
-  .syllable-card {
-    min-width: 86px;
-    min-height: 108px;
-  }
-}
-
-@media (max-height: 700px) {
-  .kiosk-shell {
-    padding-top: 14px;
-    padding-bottom: 10px;
-  }
-
-  .kiosk-title {
-    margin-top: 7px;
-  }
-
-  .kiosk-instructions {
-    margin-top: 5px;
-  }
-
-  .kiosk-recording-panel .kiosk-microphone-area {
-    height: 138px;
-    margin-top: 0;
-  }
-
-  .kiosk-recording-panel .kiosk-microphone-area .ring-one {
-    width: 106px;
-    height: 106px;
-  }
-
-  .kiosk-recording-panel .kiosk-microphone-area .ring-two {
-    width: 130px;
-    height: 130px;
-  }
-
-  .kiosk-recording-panel .kiosk-microphone-area .ring-three {
-    width: 154px;
-    height: 154px;
-  }
-
-  .kiosk-recording-panel .visualizer-container {
-    min-height: 36px;
-  }
-
-  .kiosk-recording-panel .audio-visualizer {
-    height: 36px;
-  }
-
-  .kiosk-recording-panel .push-to-talk-button {
-    min-height: 64px;
-    margin-top: 6px;
-  }
-
-  .kiosk-footer {
-    padding-top: 6px;
   }
 }

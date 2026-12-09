@@ -2,6 +2,7 @@ import { useRef } from 'react';
 
 function PushToTalkButton({ isRecording, onStart, onStop }) {
   const isPressed = useRef(false);
+  const pressStartTime = useRef(0);
 
   function handlePressStart(event) {
     if (isPressed.current || (event.type === 'pointerdown' && event.button !== 0)) {
@@ -10,6 +11,7 @@ function PushToTalkButton({ isRecording, onStart, onStop }) {
 
     event.preventDefault();
     isPressed.current = true;
+    pressStartTime.current = Date.now();
     if (event.pointerId !== undefined) {
       event.currentTarget.setPointerCapture(event.pointerId);
     }
@@ -20,7 +22,9 @@ function PushToTalkButton({ isRecording, onStart, onStop }) {
     if (!isPressed.current) return;
     event?.preventDefault?.();
     isPressed.current = false;
-    onStop();
+
+    const holdDuration = Date.now() - pressStartTime.current;
+    onStop(holdDuration);
   }
 
   function handleKeyDown(event) {

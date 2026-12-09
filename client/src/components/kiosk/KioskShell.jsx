@@ -3,7 +3,7 @@ import { KIOSK_STATES, useKioskState } from '../../context/KioskStateContext.jsx
 import useAudioRecorder from '../../hooks/useAudioRecorder.js';
 import AudioVisualizerCanvas from './AudioVisualizerCanvas.jsx';
 import PushToTalkButton from './PushToTalkButton.jsx';
-import TransliterationDisplay from './TransliterationDisplay.jsx';
+import DigitalPreviewModal from './DigitalPreviewModal.jsx';
 
 function getGlyphCards(syllables, glyphs) {
   return syllables.map((syllable, index) => {
@@ -28,6 +28,8 @@ export default function KioskShell({ onRecordingComplete }) {
     setTranscript,
     setSyllables,
     setTokens,
+    setProsody,
+    setAudioUrl,
     errorMessage,
     setErrorMessage,
     resetToIdle,
@@ -74,11 +76,19 @@ export default function KioskShell({ onRecordingComplete }) {
     });
   }
 
-  async function handleStop() {
+  async function handleStop(holdDuration) {
     if (!recordingRequested.current || isFinishing.current) return;
     isFinishing.current = true;
 
     try {
+      if (typeof holdDuration === 'number' && holdDuration < 300) {
+        await stopRecording();
+        clearRecording();
+        setErrorMessage('Press and hold the button while speaking.');
+        setState(KIOSK_STATES.IDLE);
+        return;
+      }
+
       const didStart = await startPromise.current;
       if (!didStart) return;
 
@@ -88,8 +98,10 @@ export default function KioskShell({ onRecordingComplete }) {
         throw new Error('No audio was captured. Hold the microphone while speaking.');
       }
 
+      setAudioUrl(URL.createObjectURL(audioBlob));
+
       setState(KIOSK_STATES.TRANSLITERATING);
-      setErrorMessage('Recording captured. Waiting for the transcription service.');
+      setErrorMessage('Recording captured. Preparing your Baybayin preview...');
       if (!onRecordingComplete) return;
 
       const result = await onRecordingComplete(audioBlob);
@@ -103,11 +115,14 @@ export default function KioskShell({ onRecordingComplete }) {
       setTranscript(result.transcript);
       setSyllables(syllables);
       setTokens(getGlyphCards(syllables, glyphs));
+      if (result.prosody) {
+        setProsody(result.prosody);
+      }
       setErrorMessage('');
       setState(KIOSK_STATES.PREVIEW);
     } catch (error) {
       setErrorMessage(error.message || 'Unable to process this recording.');
-      setState(KIOSK_STATES.TRANSLITERATING);
+      setState(KIOSK_STATES.IDLE);
     } finally {
       recordingRequested.current = false;
       isFinishing.current = false;
@@ -185,6 +200,7 @@ export default function KioskShell({ onRecordingComplete }) {
 
         {kioskState === KIOSK_STATES.TRANSLITERATING && (
           <div className="kiosk-loading" role="status">
+            <div className="kiosk-spinner" />
             <h1>Preparing your Baybayin preview</h1>
             <p>
               {errorMessage ||
@@ -200,7 +216,7 @@ export default function KioskShell({ onRecordingComplete }) {
           </div>
         )}
 
-        {kioskState === KIOSK_STATES.PREVIEW && <TransliterationDisplay />}
+        {kioskState === KIOSK_STATES.PREVIEW && <DigitalPreviewModal />}
       </section>
 
       <footer className="kiosk-footer">
